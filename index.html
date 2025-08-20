@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quote Generator</title>
+  <style>
+    :root{
+      --bg: #0f172a; 
+      --card: #111827cc; 
+      --text: #e5e7eb; 
+      --muted: #9ca3af; 
+      --accent: #22d3ee; 
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100svh; font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Noto Sans", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display:grid; place-items:center; color:var(--text);
+      background: radial-gradient(1200px 600px at 10% 10%, #1e293b, var(--bg)),
+                  radial-gradient(1000px 500px at 90% 90%, #022c22, var(--bg));
+    }
+    .card{
+      width:min(680px, 92%);
+      background:var(--card);
+      border:1px solid #1f2937;
+      border-radius:20px;
+      padding:28px 24px;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+      backdrop-filter: blur(6px);
+    }
+    .row{display:flex; gap:14px; align-items:center; justify-content:space-between}
+    .heading{font-weight:600; letter-spacing:.2px; color:var(--muted); font-size:14px}
+
+    blockquote{margin:14px 0 6px; font-size: clamp(22px, 3.2vw, 32px); font-weight:600}
+    blockquote .mark{color:var(--accent)}
+    cite{display:block; color:var(--muted)}
+
+    .actions{display:flex; gap:10px; margin-top:18px}
+    button{
+      appearance:none; border:0; border-radius:14px; padding:12px 16px; cursor:pointer;
+      background:linear-gradient(180deg, #10b981, #065f46); color:white; font-weight:600;
+      box-shadow:0 6px 16px rgba(16,185,129,.35);
+    }
+    button.secondary{background:#0b1220; color:#cbd5e1; border:1px solid #1f2937; box-shadow:none}
+
+    .fade{animation: fade .35s ease}
+    @keyframes fade{ from{opacity:.15; transform:translateY(2px)} to{opacity:1; transform:translateY(0)} }
+    .ticker{font-variant-numeric: tabular-nums; font-size:12px; color:var(--muted)}
+  </style>
+</head>
+<body>
+  <main class="card" role="region" aria-live="polite">
+    <div class="row">
+      <span class="heading">Random Quote Generator</span>
+      <span class="ticker" id="ticker">updates every 5s</span>
+    </div>
+
+    <blockquote id="quote"><span class="mark">“</span><span id="quote-text">Stay hungry, stay foolish.</span><span class="mark">”</span></blockquote>
+    <cite id="quote-author">— Steve Jobs</cite>
+
+    <div class="actions">
+      <button id="newBtn" aria-label="Show a new quote now">New Quote</button>
+      <button class="secondary" id="pauseBtn" aria-pressed="false">Pause</button>
+    </div>
+  </main>
+
+  <script>
+    const quotes = [
+      { t: "Stay hungry, stay foolish.", a: "Steve Jobs" },
+      { t: "The only way to do great work is to love what you do.", a: "Steve Jobs" },
+      { t: "Whether you think you can or you think you can’t, you’re right.", a: "Henry Ford" },
+      { t: "Success is not final; failure is not fatal: it is the courage to continue that counts.", a: "Winston Churchill" },
+      { t: "Don’t watch the clock; do what it does. Keep going.", a: "Sam Levenson" },
+      { t: "You miss 100% of the shots you don’t take.", a: "Wayne Gretzky" },
+      { t: "It always seems impossible until it’s done.", a: "Nelson Mandela" },
+      { t: "Hard work beats talent when talent doesn’t work hard.", a: "Tim Notke" },
+      { t: "Dream big and dare to fail.", a: "Norman Vaughan" },
+      { t: "If you’re going through hell, keep going.", a: "Winston Churchill" },
+    ];
+
+    const qEl = document.getElementById('quote-text');
+    const aEl = document.getElementById('quote-author');
+    const bq = document.getElementById('quote');
+    const newBtn = document.getElementById('newBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const ticker = document.getElementById('ticker');
+
+    let lastIndex = -1;
+    let intervalMs = 5000;
+    let timer = null;
+    let paused = false;
+
+    function randIndex(){
+      if (quotes.length <= 1) return 0;
+      let i; do { i = Math.floor(Math.random() * quotes.length); } while(i === lastIndex);
+      return i;
+    }
+
+    function showQuote(){
+      const i = randIndex();
+      lastIndex = i;
+      const { t, a } = quotes[i];
+      qEl.textContent = t;
+      aEl.textContent = '— ' + a;
+      bq.classList.remove('fade');
+      void bq.offsetWidth; // restart animation
+      bq.classList.add('fade');
+    }
+
+    function start(){
+      clearInterval(timer);
+      timer = setInterval(() => { if(!paused) showQuote(); }, intervalMs);
+      ticker.textContent = paused ? 'auto-paused' : `updates every ${intervalMs/1000}s`;
+    }
+
+    newBtn.addEventListener('click', () => {
+      showQuote();
+      start(); // reset the 5s timer so next auto-change is 5s from now
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+      pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      ticker.textContent = paused ? 'auto-paused' : `updates every ${intervalMs/1000}s`;
+    });
+
+    // Kick things off
+    showQuote();
+    start();
+  </script>
+</body>
+</html>
