@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Quote Generator</title>
+  <title>Random Quote Generator</title>
   <style>
     :root{
-      --bg: #0f172a; 
-      --card: #111827cc; 
-      --text: #e5e7eb; 
-      --muted: #9ca3af; 
-      --accent: #22d3ee; 
+      --bg: #0f172a;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #22d3ee;
     }
     *{box-sizing:border-box}
     body{
@@ -18,15 +17,7 @@
       display:grid; place-items:center; color:var(--text);
       background: radial-gradient(1200px 600px at 10% 10%, #1e293b, var(--bg)),
                   radial-gradient(1000px 500px at 90% 90%, #022c22, var(--bg));
-    }
-    .card{
-      width:min(680px, 92%);
-      background:var(--card);
-      border:1px solid #1f2937;
-      border-radius:20px;
-      padding:28px 24px;
-      box-shadow:0 10px 30px rgba(0,0,0,.35);
-      backdrop-filter: blur(6px);
+      padding:20px;
     }
     .row{display:flex; gap:14px; align-items:center; justify-content:space-between}
     .heading{font-weight:600; letter-spacing:.2px; color:var(--muted); font-size:14px}
@@ -49,10 +40,10 @@
   </style>
 </head>
 <body>
-  <main class="card" role="region" aria-live="polite">
+  <main role="region" aria-live="polite">
     <div class="row">
       <span class="heading">Random Quote Generator</span>
-      <span class="ticker" id="ticker">updates every 5s</span>
+      <span class="ticker" id="ticker">5</span>
     </div>
 
     <blockquote id="quote"><span class="mark">“</span><span id="quote-text">Stay hungry, stay foolish.</span><span class="mark">”</span></blockquote>
@@ -89,6 +80,7 @@
     let intervalMs = 5000;
     let timer = null;
     let paused = false;
+    let countdown = intervalMs / 1000;
 
     function randIndex(){
       if (quotes.length <= 1) return 0;
@@ -103,29 +95,34 @@
       qEl.textContent = t;
       aEl.textContent = '— ' + a;
       bq.classList.remove('fade');
-      void bq.offsetWidth; // restart animation
+      void bq.offsetWidth;
       bq.classList.add('fade');
+      countdown = intervalMs / 1000;
     }
 
     function start(){
       clearInterval(timer);
-      timer = setInterval(() => { if(!paused) showQuote(); }, intervalMs);
-      ticker.textContent = paused ? 'auto-paused' : `updates every ${intervalMs/1000}s`;
+      ticker.textContent = countdown;
+      timer = setInterval(() => {
+        if(!paused){
+          countdown--;
+          ticker.textContent = countdown;
+          if(countdown <= 0) showQuote();
+        }
+      }, 1000);
     }
 
     newBtn.addEventListener('click', () => {
       showQuote();
-      start(); // reset the 5s timer so next auto-change is 5s from now
+      start();
     });
 
     pauseBtn.addEventListener('click', () => {
       paused = !paused;
       pauseBtn.setAttribute('aria-pressed', String(paused));
       pauseBtn.textContent = paused ? 'Resume' : 'Pause';
-      ticker.textContent = paused ? 'auto-paused' : `updates every ${intervalMs/1000}s`;
     });
 
-    // Kick things off
     showQuote();
     start();
   </script>
